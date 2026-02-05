@@ -1,0 +1,32 @@
+name: APRS Tracker Update
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: # Allows manual trigger
+
+jobs:
+  update-aprs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run APRS Tracker
+        env:
+          APRS_CALLSIGN: ${{ secrets.APRS_CALLSIGN }}
+          APRS_PASS: ${{ secrets.APRS_PASS }}
+          APRS_SERVER: ${{ secrets.APRS_SERVER }}
+          APRS_PORT: ${{ secrets.APRS_PORT }}
+          RUN_ONCE: "True"
+        run: python main.py
